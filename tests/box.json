@@ -1,0 +1,21 @@
+{
+  "questions": 21007,
+  "boxes": 60023,
+  "carries": 39759,
+  "initialGroups": 11769,
+  "zeros": 9476,
+  "noCarry": 11026,
+  "subunit": 5002,
+  "clean": 42014,
+  "corrections": 42192,
+  "dupes": 84206,
+  "hintChecks": 126576,
+  "caseCoverage": {
+    "carry": 4075,
+    "q": 10171,
+    "product": 11001,
+    "rest": 10230,
+    "answer": 3072,
+    "part": 3643
+  }
+}
