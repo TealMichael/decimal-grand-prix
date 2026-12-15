@@ -1,8 +1,20 @@
-# Version 1.1 verification and game balance
+# Version 1.2 verification and game balance
 
 All measurements below come from local executions. No school device was used and no live app was deployed. The math and simulation tests read the JavaScript inside the standalone game. The browser tests run the game itself. Automated tests establish arithmetic and software behavior. Only a classroom pilot can measure engagement or learning.
 
-## Version 1.1 changes and checks
+## Version 1.2 checks
+
+The change applies to division by 10, 100 and 1,000 in both Powers of 10 and Mixed practice. The correct direction for the decimal point is Left. The number generator, place-value targets, point limits, racing data and upgraded car behavior are unchanged.
+
+- The general verification suite passed again, including 315,000 generated problems. Independent checks now assert the number of places, direction, place-value target and final quotient for all 155,000 powers-of-ten cases. The wrong-direction test uses Right and verifies that a correction is required.
+- Both engines exercised 327 ÷ 100, 0.84 ÷ 1,000 and 305.2 ÷ 10. Tests covered the starting point, decimal places, repeated wrong-direction attempts, hints, selecting a new place, equivalent quotients and exactly one arrow per move on the completed model. Test windows included 390 × 844, 768 × 1024 and 1024 × 768.
+- The migration check used the actual v1.1 HTML in temporary browser sessions, then switched to v1.2 at the same origin. An unsubmitted choice and a pending correction on the old checkpoint each started fresh with no inherited penalty. An already-correct direction checkpoint stayed credited. These three cases passed in Chromium and WebKit.
+- On the final build, Chromium 158 finished a powers-only season with 84/84 and WebKit 26.5 finished a mixed season with one deliberate correction on each problem for 63/84. Both ran seven races and used reduced motion. The two division layouts, wrapper URL options and reloading were also checked. The 21,007 paired division cases and general verification results matched the previous JSON results.
+- All device checks used simulated touch. The checks do not establish performance on a physical school iPad. The earlier balance study below covers the unchanged racing model.
+
+Run `python tests/point.py` for the new worksheet cases. To include migration testing, pass the path to the extracted v1.1 HTML as a final argument. See the repeatable checks at the end for setup.
+
+## Earlier version 1.1 changes and checks
 
 Students can solve the decimal-by-whole-number problems in Box Method or Long Division. The generator, race engine and championship rules are unchanged. I ran the math, race and large-scale balance scripts against the version 1.1 HTML and compared each resulting JSON file byte for byte with its version 1.0 equivalent. The counts and simulation results matched.
 
@@ -176,4 +188,4 @@ python tests/browser.py --engine webkit --mode power
 
 For the optional wrapper test, launch the included Streamlit app locally and pass its address to `python tests/links.py http://127.0.0.1:8501/`. Use the actual port shown by your local server.
 
-The JSON files in the tests directory contain the observed counts and every configuration, including circuit-level averages. The verified standalone file has SHA-256 digest `aed21fd5f1b0df2aa08c426fabc43bd1ef37b527e94387cee9c8d98c2d575a30`.
+The JSON files in the tests directory contain the observed counts and every configuration, including circuit-level averages. The verified standalone file has SHA-256 digest `4776f7cdef1508337d87cb9e774b9e5ad23b37c67095b58d4691cbeee9874aa9`.

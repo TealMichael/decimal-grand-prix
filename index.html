@@ -377,6 +377,10 @@ dialog.wide{width:min(880px,96%)}dialog::backdrop{background:#040611ce}dialog .d
  .withfacts.n5 .multiply .written{font-size:min(7.2cqw,38px)}
  .withfacts.n5 .multiply .negmark{font-size:.54em}
 }
+.pointmodel{width:100%;display:grid;place-items:center;gap:1px;font-family:Inter,sans-serif;font-variant-numeric:tabular-nums}
+.pointtitle{font-size:clamp(13px,3.6cqw,17px);font-weight:700;color:#13577b;text-align:center}
+.pointmodel svg{display:block;width:100%;height:auto;overflow:visible}
+@media(max-width:700px){.pointmodel svg{max-height:117px}}
 
 </style>
 </head>
@@ -386,7 +390,7 @@ dialog.wide{width:min(880px,96%)}dialog::backdrop{background:#040611ce}dialog .d
 <div id="spoken" aria-live="polite" class="sr"></div>
 <noscript>Turn on JavaScript to play Decimal Grand Prix.</noscript>
 <script id="engine">
-/* Decimal Grand Prix 1.1 | deterministic practice, race timing and season rules */
+/* Decimal Grand Prix 1.2 | deterministic practice, race timing and season rules */
 const GP=(()=>{
 'use strict';
 const min=Math.min,max=Math.max,clamp=(n,a,b)=>max(a,min(n,b)),sum=a=>a.reduce((x,y)=>x+y,0);
@@ -461,7 +465,7 @@ function questions(seed,mode){
 function startWork(){return {step:0,miss:[false,false,false,false],points:0,fields:{},ok:{},tries:{},focus:'',done:false}}
 function expected(q,w){
   if(w.done)return {};
-  if(q.type==='power')return [{count:String(q.exp)},{direction:'right'},{place:String(q.target)},{answer:q.answer}][w.step];
+  if(q.type==='power')return [{count:String(q.exp)},{direction:'left'},{place:String(q.target)},{answer:q.answer}][w.step];
   const row=q.rows[w.step];
   if(!row)return {answer:q.answer};
   // The printed next digit is already in its box. Only the carried remainder is missing.
@@ -498,15 +502,15 @@ function hint(q,w){
   if(!tries)return '';
   const v=expected(q,w)[k],row=q.rows?.[w.step],prev=q.rows?.[w.step-1],digit=q.a.replace('.','')[row?.i];
   const advice={
-    count:['How many factors of 10 make this divisor?','Count the zeros in '+q.d.toLocaleString('en-US')+'. Each zero stands for a factor of 10.'],
-    direction:['Division by 10 makes the value of each digit smaller.','Find the ones and then the tenths. Which way did you look?'],
-    place:['Start at the highlighted digit. Count columns, including the ones column if you cross it.','Start at '+places[q.source]+' and take '+q.exp+' step'+(q.exp===1?'':'s')+' to the right.'],
+    count:['Each factor of 10 moves the decimal point one place.','Count the zeros in '+q.d.toLocaleString('en-US')+'. Each zero means one place.'],
+    direction:['The quotient must be smaller. Which way should the decimal point move?','Try 15 ÷ 10 = 1.5. The point starts after the 5. Which way did it move?'],
+    place:q.type==='power'?['On paper, move the decimal point '+q.exp+' place'+(q.exp===1?'':'s')+' left. Find the highlighted digit again.','The first digit before the point is in the ones place. After the point come tenths, hundredths, then thousandths.']:[],
     carry:prev?['Look at the remainder under the previous line.','Copy just that remainder to the left of the printed '+digit+'.']:['The first digit is too small to divide on its own.','Move the first digit beside the second digit to make the starting group.'],
     part:['Bring the next digit down beside the last remainder.','Write '+prev?.rest+' then '+digit+'. A zero at the left may be left out.'],
     q:['How many full groups of '+q.d+' fit here? A zero may be needed.', 'Find the largest multiple of '+q.d+' that is at most '+row?.part+'.'],
     product:['Multiply this quotient digit by the divisor.', 'Use '+row?.q+' × '+q.d+'.'],
     rest:['Subtract the product from the number you just divided. The result must be smaller than '+q.d+'.','Subtract '+row?.product+' from '+row?.part+'.'],
-    answer:q.type==='power'?['Your answer should be smaller than the dividend.','Shift every digit '+q.exp+' place'+(q.exp===1?'':'s')+' right. Fill empty places with zeros.']:['Use the digits you found. Line up both decimal points.','Keep '+q.a.split('.')[1].length+' digit'+(q.a.split('.')[1].length===1?'':'s')+' to the right of the decimal point. Include any zero placeholders.']
+    answer:q.type==='power'?['Your answer should be smaller than the dividend.','Move the decimal point '+q.exp+' place'+(q.exp===1?'':'s')+' left. Fill empty places with zeros.']:['Use the digits you found. Line up both decimal points.','Keep '+q.a.split('.')[1].length+' digit'+(q.a.split('.')[1].length===1?'':'s')+' to the right of the decimal point. Include any zero placeholders.']
   };
   return tries<3?advice[k][tries-1]:advice[k][1]+' Try '+(k==='place'?places[+v]:v)+'.';
 }
@@ -1063,6 +1067,13 @@ function load(){
  return fresh();
 }
 let S=load();
+// An unchecked choice from the former digit-direction question means the opposite.
+// Start only the pending direction checkpoint fresh. Completed work stays credited.
+if(S.phase==='math'&&S.work.step===1&&S.work.pointPrompt!==true&&GP.questions(S.seed,S.mode)[S.score.length]?.type==='power'){
+  const w=S.work;
+  delete w.fields.direction;delete w.tries.direction;delete w.ok.direction;
+  w.miss[1]=false;w.focus='';
+}
 // Keep the v1.0 storage key. Continue any partially completed work in its original layout.
 if(!['box','standard'].includes(S.method))S.method='box';
 if(!['choice','box','standard'].includes(S.rule))S.rule='choice';
@@ -1096,7 +1107,7 @@ function head(live=false){
  <div class="nav">${S.phase==='setup'?btn('help',icon('help')+'How to play'):live?'':btn('standings',icon('trophy')+'Championship')}
  ${live?btn('pause',icon('pause')+'Pause'):square('settings','sliders','Settings')}</div></div></header>`;
 }
-function footer(){return `<footer>${storeBadge()}<span>Decimal Grand Prix &nbsp; / &nbsp; v1.1</span></footer>`}
+function footer(){return `<footer>${storeBadge()}<span>Decimal Grand Prix &nbsp; / &nbsp; v1.2</span></footer>`}
 function setup(){
  const swatches=paint.map((c,i)=>btn('color-'+i,S.color===i?icon('tick',23):'','swatch',`style="--c:${c}" aria-label="${colors[i]} paint" aria-pressed="${S.color===i}"`)).join('');
  return `<section class="hero">${scenery()}${carArt(paint[S.color])}
@@ -1119,6 +1130,7 @@ function showPanel(title,content,wide=false){
 }
 function help(){showPanel('How to play',`<div class="help">
  <h3>01 &nbsp; Solve on paper</h3><p>Work through three problems before each race. Check each step here. There’s no timer. Get a checkpoint right on your first try for one upgrade point. Fix any misses to keep going.</p>
+ <h3>Powers of 10</h3><p>Find the decimal point. For a whole number, picture it just after the ones digit. Decide how far to move the point and which way. Use your paper to find the highlighted digit’s new place, then enter the quotient.</p>
  <h3>Choose your division method</h3><p>Pick Box Method or Long Division before typing. In each box, write the answer digit above, subtract the product, then carry any remainder to the left of the next printed digit. Use Facts to circle a multiple. Both methods offer the same four points.</p>
  <h3>02 &nbsp; Tune your car</h3><p>Spend one point per level. Use Auto tune for a balanced car, or follow the track report. Your upgrades stay for the rest of the season. Level 12 unlocks a bonus.</p>
  <h3>03 &nbsp; Call the race</h3><p>Follow the marker over car 27. After each of the first three laps, pick a strategy. Your crew will suggest one. You can take as long as you like.</p>
@@ -1207,7 +1219,7 @@ function boxBoard(q,w){
 }
 
 const mathLabels={carry:'Carry',q:'Digit',product:'Product',rest:'Remainder',part:'Bring down',answer:'Final quotient'};
-const checkpointNames={power:['Places','Direction','Digit value','Quotient'],long:['Digits','Products','Remainders','Quotient']};
+const checkpointNames={power:['Places','Direction','Place value','Quotient'],long:['Digits','Products','Remainders','Quotient']};
 function roundHead(title,info){
  return `<div class="roundhead spread"><div><div class="kicker">Race ${num(S.round+1)} / 07 &nbsp; · &nbsp; ${track().name}</div><h1>${title}</h1></div>${info}</div>`;
 }
@@ -1215,6 +1227,41 @@ function workFocus(){
  const w=S.work,exp=GP.expected(current(),w);
  return w.focus&&exp[w.focus]!=null&&!w.ok[w.focus]?w.focus:Object.keys(exp).find(k=>!w.ok[k])||'';
 }
+function pointDistance(q){return q.exp+' place'+(q.exp===1?'':'s')}
+function powerNote(q,w){
+ const how=pointDistance(q);
+ if(w.done)return 'The highlighted '+q.digit+' went from '+GP.places[q.source].toLowerCase()+' to '+GP.places[q.target].toLowerCase()+'. Its value is now 1/'+q.d.toLocaleString('en-US')+' of its starting value.';
+ if(w.step===0)return q.a.includes('.')?'Find the decimal point. Use the divisor to decide how far to move it.':'For a whole number, picture the decimal point just after the ones digit.';
+ if(w.step===1)return 'Keep the digits in order. Which way will make the number smaller?';
+ if(w.step===2)return 'On paper, move the decimal point '+how+' left. Then tap the new place for the highlighted '+q.digit+'.';
+ return 'Move the decimal point '+how+' left. Use zeros to fill any empty places.';
+}
+// Keep the digits in order. Only the starting point appears before an attempt.
+// The completed model shows the leftward moves and any new placeholder zeros.
+function pointModel(q,w){
+ const done=w.done,whole=q.a.split('.')[0].length,pad=done?Math.max(0,1+q.exp-whole):0;
+ const digits='0'.repeat(pad)+q.a.replace('.',''),count=digits.length;
+ const start=whole+pad,at=done?start-q.exp:start,px=i=>46+72*i;
+ const width=Math.max(328,px(count)+46),inset=(width-px(count)-46)/2;
+ const value=digits.slice(0,at)+'.'+digits.slice(at);
+ const label=done?pointDistance(q)+' left':w.step===1?'Move '+pointDistance(q):'';
+ const cells=Array.from(digits,(c,i)=>{
+   const chosen=i===q.pick+pad;
+   return `<g transform="translate(${px(i)+36} 92)">
+   <rect x="-30" y="-37" width="60" height="74" rx="9" fill="${chosen?'#ffe4ce':'#fff'}" stroke="${chosen?'#d35b26':'#b9c9de'}" stroke-width="1.6"/>
+   <text text-anchor="middle" y="16" font-size="45" font-weight="700" fill="${chosen?'#a42f08':i<pad?'#08639b':'#15213a'}">${c}</text></g>`
+ }).join('');
+ const guide=done?Array.from({length:q.exp},(_,i)=>{
+   const x=px(start-i);
+   return `<path d="M${x} 46 q-36 -57 -72 0 m0 -12 v12 l12 -4" stroke="#15648b" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`
+ }).join(''):`<text x="${px(start)}" y="32" text-anchor="middle" font-weight="700" font-size="16" fill="#13577b">Start</text><path d="M${px(start)} 40 V105" stroke="#15648b" stroke-dasharray="4 5" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+ const desc=done?'Move the decimal point '+pointDistance(q)+' left to make '+value+'.':'The decimal point starts after the ones digit in '+q.a+'.';
+ return `<div class="pointmodel">${label?'<div class="pointtitle">'+label+'</div>':''}
+ <svg viewBox="0 0 ${width} 145" role="img" aria-label="${desc}" style="max-width:${width}px">
+ <g transform="translate(${inset} 0)">${cells}${guide}
+ <circle class="decimalmark" cx="${px(at)}" cy="117" r="8.3" fill="#0c608f" stroke="#fff" stroke-width="2.2"/></g></svg></div>`;
+}
+
 function chart(q,w){
  const digits=q.a.replace('.',''),start=4-q.a.split('.')[0].length;
  const end=9,from=Math.min(start,2),after=w.done?q.answer.replace('.',''):'',offset=w.done?4-q.answer.split('.')[0].length:0;
@@ -1286,7 +1333,7 @@ function solvePane(q,w){
    input=fieldRow(keys)+keypad(isEnd);
  }else{
    const opts=[[['1','1 place'],['2','2 places'],['3','3 places']],[['left','Left'],['right','Right']],[]];
-   prompt=['How many places does each digit shift?', 'Which way do the digits shift on the chart?',`Where will the highlighted ${q.digit} land?`][w.step];
+   prompt=['How many places will the decimal point move?', 'Which way will the decimal point move?',`What is the new place of the highlighted ${q.digit}?`][w.step];
    if(w.step===2){
      const choices=[q.target,q.target-1,q.target+1,q.source,3,4,5,6,7,8].filter((v,i,a)=>v>=Math.min(4-q.a.split('.')[0].length,2)&&v<=8&&a.indexOf(v)===i).slice(0,4).sort((a,b)=>a-b);
      opts[2]=choices.map(i=>[String(i),GP.places[i]]);
@@ -1294,7 +1341,7 @@ function solvePane(q,w){
    input=`<div class="choices">${opts[w.step].map(([v,label])=>btn('select-'+v,`<span class="radio"></span>${label}${w.step===1?icon(v==='left'?'back':'next'):''}`,'mode '+(w.fields[keys[0]]===v?'sel':''),`aria-pressed="${w.fields[keys[0]]===v}"`)).join('')}</div>`;
  }
  const msg=hint?`<div class="feedback error">${hint}</div>`:
-  `<div class="feedback">${w.step?icon('tick',16)+' '+(long?(box?'Box verified. ':'Row verified. '): 'Correct! '):''}${isEnd?'Check your decimal point.':long?'Tap a field or use Next.':'Select one answer.'}</div>`;
+  `<div class="feedback">${w.step?icon('tick',16)+' '+(long?(box?'Box verified. ':'Row verified. '):'Correct! '):''}${isEnd?'Check your decimal point.':long?'Tap a field or use Next.':'Select one answer.'}</div>`;
  return `<div class="workform"><span class="kicker">${seq}</span><h3>${prompt}</h3>${input}${msg}${btn('check',icon('tick')+(isEnd?'Check quotient':box?'Check box':long?'Check row':'Check step'),'main full')}</div>`;
 }
 function mathPage(){
@@ -1309,11 +1356,11 @@ function mathPage(){
  }).join('');
  const box=long&&w.layout==='box';
  const note=box?boxHelp(q,w):long?(w.done?'Every dividend digit has been used. The remainder is zero.':w.step===q.rows.length?'Place the decimal point above the one in the dividend.':w.step?`Your last remainder was ${q.rows[w.step-1].rest}. Bring down ${q.a.replace('.','')[q.rows[w.step].i]} and enter the new number.`:'Work on paper. Enter a quotient digit, its product and the remainder. Use 0 when the divisor won’t fit.'):
- (w.done?'Each digit now has 1/'+q.d.toLocaleString('en-US')+' of its starting value.':w.step===3?'Use the position of the highlighted digit to check your answer.':w.step===2?'Tap the new column or choose its name.':w.step===1?'Think about how division changes the value of each digit.':'Use your paper. The top row shows the starting number.');
+ powerNote(q,w);
  return headblock+`<section class="panel practice ${long?'long':'power'}">
- <div class="paper ${box?'boxpaper':''}"><div class="spread boardhead">${long?layoutPicker(w):'<span class="kicker">Place value</span>'}<span class="pair bank">${icon('bolt',16)}${GP.sum(S.score.slice(S.round*3))+(w.done?0:w.points)} / 12</span></div>
+ <div class="paper ${box?'boxpaper':''}"><div class="spread boardhead">${long?layoutPicker(w):`<span class="kicker">${w.step<2||w.done?'Decimal point':'Place value'}</span>`}<span class="pair bank">${icon('bolt',16)}${GP.sum(S.score.slice(S.round*3))+(w.done?0:w.points)} / 12</span></div>
  <div class="equation">${a} ÷ ${div}${w.done?' = '+q.answer:''}</div>
- <div class="workvisual">${box?boxBoard(q,w):long?longBoard(q,w):chart(q,w)}</div><p class="note">${note}</p>
+ <div class="workvisual">${box?boxBoard(q,w):long?longBoard(q,w):w.step<2||w.done?pointModel(q,w):chart(q,w)}</div><p class="note">${note}</p>
  </div>
  <aside>${solvePane(q,w)}</aside></section>
  <div class="scoreline"><div class="skills">${chips}</div><span class="small">${box?'1 point per skill across all boxes':long?'1 point per skill across all rows':'1 point per first-try checkpoint'}</span></div>`;
@@ -1346,6 +1393,7 @@ function mathInput(a){
    if(response==='done'){S.score.push(w.points);S.record.push(w.miss.slice())}
    $('spoken').textContent=response==='retry'||response==='empty'?activeHint():response==='done'?`Problem solved. ${w.points} points.`:'Correct. Next step.';
  }else if(a.startsWith('select-')&&['count','place','direction'].includes(k)){
+   if(k==='direction')w.pointPrompt=true;
    w.fields[k]=v;w.focus=k;notice='';editing=true;
  }else if(a.startsWith('field-')&&keys.includes(v)){
    w.focus=v;editing=false;notice='';

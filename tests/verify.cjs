@@ -14,6 +14,10 @@ function verify(q){
    a.ok([10,100,1000].includes(q.d));
    const exponent=String(q.d).length-1;
    a.equal(exponent,q.exp);
+   a.equal(GP.expected(q,{step:0}).count,String(exponent));
+   a.equal(GP.expected(q,{step:1}).direction,'left');
+   a.equal(GP.expected(q,{step:2}).place,String(q.target));
+   a.equal(GP.expected(q,{step:3}).answer,q.answer);
    const index=q.a.split('.')[0].length-q.pick-1;
    a.equal(3-q.source,index);a.equal(3-q.target,index-exponent);
    a.equal(q.digit,q.a.replace('.','')[q.pick]);a.notEqual(q.digit,'0');
@@ -56,7 +60,7 @@ function exercise(q,bad){
    const k=GP.expected(q,w);
    const pts=w.points;
    if(bad){
-     w.fields=Object.fromEntries(Object.entries(k).map(([f,v])=>[f,f==='direction'?'left':'99999']));
+     w.fields=Object.fromEntries(Object.entries(k).map(([f,v])=>[f,f==='direction'?'right':'99999']));
      for(let i=0;i<3;i++){
        a.equal(GP.check(q,w),'retry');a.equal(w.points,pts);
        for(const f of Object.keys(k))a.ok(GP.hint(q,{...w,focus:f}).length>4);

@@ -1,4 +1,4 @@
-# Decimal Grand Prix 1.1
+# Decimal Grand Prix 1.2
 
 **Divide. Upgrade. Race.** Manage car 27 through seven four-lap races. Solve three untimed division problems before each race. All eight cars take part through the finale.
 
@@ -6,7 +6,17 @@
 
 Download the folder or extract the ZIP first. Open [index.html](index.html) in a modern browser on a computer. The file contains the game, drawing code, fonts, practice generator, simulation and saving logic. There is no build step. A file preview or the iPad Files app may show the source or a static preview. Use the hosted link in Safari on student iPads.
 
-## Division layouts in version 1.1
+## Updating a version 1.1 Streamlit app
+
+Replace only `index.html` in the original repository, at the same level as `streamlit_app.py`. The existing wrapper and requirements continue to work. Keep the same app address to preserve the class QR code and students’ browser storage. The footer shows v1.2 after a refresh. A pending answer to the old digit-direction question clears on the new prompt. Completed work and previously earned points stay in place. If “Session only” appears, finish the session before reloading.
+
+## Teaching division by powers of 10
+
+Keep the digits in order and move the decimal point one place left for every factor of ten in the divisor. Each place makes the value of the number one tenth as large. The first two checkpoints mark the starting point without showing which direction to choose. Students see the place-value chart after answering the direction question and the arrows after entering a correct quotient.
+
+For **327 ÷ 100**, the starting point is just after the 7. The point moves **two places left**. The 7, originally in the ones place, is now in the hundredths place. The answer is **3.27**. Check the result by multiplying 3.27 by 100. When a whole number has too few digits, use placeholder zeros, as in 9 ÷ 1,000 = 0.009. Settings can display the divisor as 10³.
+
+## Division layouts
 
 Choose **Decimal ÷ whole number** to use this worksheet every time. **Mixed practice** also includes a decimal-by-whole-number problem before every race. Both layouts use the same exact problems and leave the work for students to enter. Have paper ready.
 
@@ -62,7 +72,7 @@ python -m streamlit run streamlit_app.py
 ## Classroom use
 
 - Pick a fictional team, driver and color, then choose Mixed practice, Powers of 10 or Decimal ÷ whole number. Settings can display 10¹, 10² and 10³. The mixed schedule includes both skills every round, with 11 decimal-by-whole-number problems and 10 place-value problems.
-- A power-of-ten problem scores one point each for the shift count, direction of digits, selected digit’s new place and quotient. Both decimal division layouts give one point each for first-try quotient digits, products and remainders across all boxes or rows. The remainder point includes carries and bring-downs. These three points post after the last box or row. The final quotient earns its own point. A correction affects only its checkpoint. Math accuracy uses the first-try points earned on completed problems. Equivalent answers such as .62, 0.62 and 0.620 receive the same credit.
+- A power-of-ten problem scores one point each for the number of places, direction of the decimal point, highlighted digit’s new place and quotient. Both decimal division layouts give one point each for first-try quotient digits, products and remainders across all boxes or rows. The remainder point includes carries and bring-downs. These three points post after the last box or row. The final quotient earns its own point. A correction affects only its checkpoint. Math accuracy uses the first-try points earned on completed problems. Equivalent answers such as .62, 0.62 and 0.620 receive the same credit.
 - **Auto tune** spends the remaining points. Undo upgrades before launching a race with the minus buttons or garage Reset. All four parts have a level 12 bonus and a cap of 32. Spend one point per level. A season has 84 possible points and 128 total levels, so students always have choices. A zero-point round can still race.
 - Follow the white YOU marker. Set pace after lap 1, decide on tires after lap 2, then choose a final push after lap 3. The crew’s advice is a suggestion. Grip, speed, service speed and cornering affect the actual timing. The standings and animation use the same distance-time data. There is no manual steering, audio requirement, paid upgrade or additional currency.
 - Finishes earn 12, 9, 7, 5, 4, 3, 2 and 1 championship points. Ties go to counts of wins, seconds and so on, then cumulative time. In **Championship**, select a completed race for the lap splits. The final dashboard includes a first-try breakdown. Ask students to show this page before a reset.
